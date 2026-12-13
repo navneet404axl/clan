@@ -23,7 +23,14 @@ const war: CocCurrentWar = {
       { tag: "#B", name: "Bob", townhallLevel: 14, mapPosition: 1, opponentAttacks: 0, attacks: [] },
     ],
   },
-  opponent: { name: "Them", stars: 3, destructionPercentage: 60 },
+  opponent: {
+    name: "Them",
+    stars: 3,
+    destructionPercentage: 60,
+    members: [
+      { tag: "#O1", name: "Opp1", townhallLevel: 15, mapPosition: 1, opponentAttacks: 0, attacks: [] },
+    ],
+  },
 };
 
 describe("buildWarView", () => {
@@ -39,6 +46,12 @@ describe("buildWarView", () => {
   it("flags every member who still has an attack left", () => {
     const v = buildWarView(war)!;
     expect(v.notAttacked.map((r) => r.name).sort()).toEqual(["Alice", "Bob"]);
+  });
+
+  it("builds the opponent roster from the same payload", () => {
+    const v = buildWarView(war)!;
+    expect(v.opponentRoster).toHaveLength(1);
+    expect(v.opponentRoster[0].name).toBe("Opp1");
   });
 
   it("returns null when not in a war", () => {

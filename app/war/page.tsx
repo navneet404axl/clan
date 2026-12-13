@@ -1,6 +1,6 @@
 import { createCocClient } from "@/lib/coc/client";
 import { normalizeTag } from "@/lib/env";
-import { buildWarView, formatTimeLeft, type WarView } from "@/lib/war";
+import { buildWarView, formatTimeLeft, type WarRosterEntry, type WarView } from "@/lib/war";
 
 export const revalidate = 60;
 
@@ -89,35 +89,53 @@ function WarRoom({ view }: { view: WarView }) {
         </p>
       )}
 
-      <div className="mt-4 overflow-hidden rounded-2xl border border-border">
-        <table className="w-full text-sm">
-          <thead className="bg-surface text-xs uppercase tracking-wider text-muted">
-            <tr>
-              <th className="px-4 py-3 text-left">#</th>
-              <th className="px-4 py-3 text-left">Player</th>
-              <th className="px-4 py-3 text-center">TH</th>
-              <th className="px-4 py-3 text-center">Attacks</th>
-              <th className="px-4 py-3 text-center">Stars</th>
-            </tr>
-          </thead>
-          <tbody>
-            {view.roster.map((r) => {
-              const pending = inWar && r.attacksRemaining > 0;
-              return (
-                <tr key={r.tag} className={`border-t border-border ${pending ? "bg-loss/5" : ""}`}>
-                  <td className="px-4 py-3 text-muted">{r.mapPosition}</td>
-                  <td className="px-4 py-3 text-foreground">{r.name}</td>
-                  <td className="px-4 py-3 text-center text-muted">{r.townhallLevel}</td>
-                  <td className={`px-4 py-3 text-center ${pending ? "text-loss" : "text-foreground"}`}>
-                    {r.attacksUsed}/{r.attacksAllowed}
-                  </td>
-                  <td className="px-4 py-3 text-center text-gold">{r.starsEarned}★</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <RosterTable title={view.clanName} roster={view.roster} highlightPending={inWar} />
+        <RosterTable title={view.opponentName} roster={view.opponentRoster} highlightPending={false} />
       </div>
     </>
+  );
+}
+
+function RosterTable({
+  title,
+  roster,
+  highlightPending,
+}: {
+  title: string;
+  roster: WarRosterEntry[];
+  highlightPending: boolean;
+}) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-border">
+      <div className="bg-surface px-4 py-2 text-sm font-semibold text-foreground">{title}</div>
+      <table className="w-full text-sm">
+        <thead className="bg-surface/50 text-xs uppercase tracking-wider text-muted">
+          <tr>
+            <th className="px-3 py-2 text-left">#</th>
+            <th className="px-3 py-2 text-left">Player</th>
+            <th className="px-3 py-2 text-center">TH</th>
+            <th className="px-3 py-2 text-center">Atk</th>
+            <th className="px-3 py-2 text-center">★</th>
+          </tr>
+        </thead>
+        <tbody>
+          {roster.map((r) => {
+            const pending = highlightPending && r.attacksRemaining > 0;
+            return (
+              <tr key={r.tag} className={`border-t border-border ${pending ? "bg-loss/5" : ""}`}>
+                <td className="px-3 py-2 text-muted">{r.mapPosition}</td>
+                <td className="px-3 py-2 text-foreground">{r.name}</td>
+                <td className="px-3 py-2 text-center text-muted">{r.townhallLevel}</td>
+                <td className={`px-3 py-2 text-center ${pending ? "text-loss" : "text-foreground"}`}>
+                  {r.attacksUsed}/{r.attacksAllowed}
+                </td>
+                <td className="px-3 py-2 text-center text-gold">{r.starsEarned}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }

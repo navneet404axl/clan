@@ -25,7 +25,8 @@ export interface WarView {
   attacksPerMember: number;
   endTime: string | null;
   roster: WarRosterEntry[];
-  /** Members who still have at least one attack left. */
+  opponentRoster: WarRosterEntry[];
+  /** Our members who still have at least one attack left. */
   notAttacked: WarRosterEntry[];
 }
 
@@ -48,14 +49,8 @@ export function memberStars(m: CocWarMember): number {
   return (m.attacks ?? []).reduce((sum, a) => sum + a.stars, 0);
 }
 
-/** Build the war-room view model. Returns null when there's no war to show. */
-export function buildWarView(war: CocCurrentWar): WarView | null {
-  if (war.state === "notInWar" || war.state === "private") return null;
-
-  const perMember = war.attacksPerMember ?? 2;
-  const members = war.clan?.members ?? [];
-
-  const roster: WarRosterEntry[] = members
+function buildRoster(members: CocWarMember[], attacksAllowed: number): WarRosterEntry[] {
+  return members
     .map((m) => {
       const attacksUsed = (m.attacks ?? []).length;
       return {
@@ -64,12 +59,21 @@ export function buildWarView(war: CocCurrentWar): WarView | null {
         townhallLevel: m.townhallLevel,
         mapPosition: m.mapPosition,
         attacksUsed,
-        attacksAllowed: perMember,
+        attacksAllowed,
         starsEarned: memberStars(m),
-        attacksRemaining: Math.max(0, perMember - attacksUsed),
+        attacksRemaining: Math.max(0, attacksAllowed - attacksUsed),
       };
     })
     .sort((a, b) => a.mapPosition - b.mapPosition);
+}
+
+/** Build the war-room view model. Returns null when there's no war to show. */
+export function buildWarView(war: CocCurrentWar): WarView | null {
+  if (war.state === "notInWar" || war.state === "private") return null;
+
+  const perMember = war.attacksPerMember ?? 2;
+  const roster = buildRoster(war.clan?.members ?? [], perMember);
+  const opponentRoster = buildRoster(war.opponent?.members ?? [], perMember);
 
   return {
     state: war.state,
@@ -80,10 +84,11 @@ export function buildWarView(war: CocCurrentWar): WarView | null {
     opponentStars: war.opponent?.stars ?? 0,
     clanDestruction: war.clan?.destructionPercentage ?? 0,
     opponentDestruction: war.opponent?.destructionPercentage ?? 0,
-    teamSize: war.teamSize ?? members.length,
+    teamSize: war.teamSize ?? roster.length,
     attacksPerMember: perMember,
     endTime: war.endTime ?? null,
     roster,
+    opponentRoster,
     notAttacked: roster.filter((r) => r.attacksRemaining > 0),
   };
 }
