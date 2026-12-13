@@ -29,18 +29,39 @@ export type WarState =
   | "warEnded"
   | "private";
 
+export interface CocWarAttack {
+  attackerTag: string;
+  defenderTag: string;
+  stars: number;
+  destructionPercentage: number;
+  order: number;
+}
+
+export interface CocWarMember {
+  tag: string;
+  name: string;
+  townhallLevel: number;
+  mapPosition: number;
+  attacks?: CocWarAttack[];
+  opponentAttacks: number;
+}
+
 export interface CocWarClan {
   tag?: string;
   name?: string;
+  clanLevel?: number;
   stars?: number;
   destructionPercentage?: number;
   attacks?: number;
+  members?: CocWarMember[];
 }
 
 export interface CocCurrentWar {
   state: WarState;
   teamSize?: number;
+  attacksPerMember?: number;
   preparationStartTime?: string;
+  startTime?: string;
   endTime?: string;
   clan?: CocWarClan;
   opponent?: CocWarClan;
