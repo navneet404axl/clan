@@ -8,6 +8,7 @@ export interface CocClan {
   clanPoints: number;
   warWins: number;
   warWinStreak: number;
+  badgeUrls?: { small: string; medium: string; large: string };
   memberList?: CocMember[];
 }
 
