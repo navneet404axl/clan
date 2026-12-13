@@ -2,6 +2,14 @@
 
 Ideas captured during the build. Not scheduled — triage between phases.
 
+## Go multi-clan (multi-tenant) — the big one
+Let anyone sign in, add their clan tag, and use the whole tool for their own clan (the way we use it for ours). Turns this from one clan's site into a real product — the standout for showing employers.
+- Auth / accounts (Auth.js or Clerk).
+- Clan tag moves out of env into the DB, per user. Add User + Clan models.
+- Clan-scoped routes/dashboards (per logged-in clan, or public `/[clanTag]`).
+- Poller fetches every registered clan, not just ours.
+- Already half-ready: every snapshot row is keyed by `clanTag`, and one server token reads any public clan — so the data layer is multi-clan already.
+
 ## Scout any clan (public tool)
 Let anyone drop *their own* clan tag and get something useful back — turns the site from one clan's page into a tool anyone can use (great for showing off).
 - Report card: war consistency, donation health, activity, roster strength.
