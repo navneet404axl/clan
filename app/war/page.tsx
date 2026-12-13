@@ -93,6 +93,10 @@ function WarRoom({ view }: { view: WarView }) {
         <RosterTable title={view.clanName} roster={view.roster} highlightPending={inWar} />
         <RosterTable title={view.opponentName} roster={view.opponentRoster} highlightPending={false} />
       </div>
+
+      <p className="mt-3 text-xs text-muted">
+        Each line under a player shows the base they hit → <span className="text-foreground">#position Name</span>, with stars and % destruction.
+      </p>
     </>
   );
 }
@@ -113,7 +117,7 @@ function RosterTable({
         <thead className="bg-surface/50 text-xs uppercase tracking-wider text-muted">
           <tr>
             <th className="px-3 py-2 text-left">#</th>
-            <th className="px-3 py-2 text-left">Player</th>
+            <th className="px-3 py-2 text-left">Player / attacks</th>
             <th className="px-3 py-2 text-center">TH</th>
             <th className="px-3 py-2 text-center">Atk</th>
             <th className="px-3 py-2 text-center">★</th>
@@ -123,9 +127,22 @@ function RosterTable({
           {roster.map((r) => {
             const pending = highlightPending && r.attacksRemaining > 0;
             return (
-              <tr key={r.tag} className={`border-t border-border ${pending ? "bg-loss/5" : ""}`}>
+              <tr key={r.tag} className={`border-t border-border align-top ${pending ? "bg-loss/5" : ""}`}>
                 <td className="px-3 py-2 text-muted">{r.mapPosition}</td>
-                <td className="px-3 py-2 text-foreground">{r.name}</td>
+                <td className="px-3 py-2">
+                  <div className="text-foreground">{r.name}</div>
+                  {r.attacks.length > 0 && (
+                    <div className="mt-0.5 space-y-0.5">
+                      {r.attacks.map((a, i) => (
+                        <div key={i} className="text-xs text-muted">
+                          → #{a.targetPosition} {a.targetName}
+                          <span className="text-gold"> {a.stars}★</span>{" "}
+                          {Math.round(a.destructionPercentage)}%
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </td>
                 <td className="px-3 py-2 text-center text-muted">{r.townhallLevel}</td>
                 <td className={`px-3 py-2 text-center ${pending ? "text-loss" : "text-foreground"}`}>
                   {r.attacksUsed}/{r.attacksAllowed}

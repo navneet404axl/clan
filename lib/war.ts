@@ -1,6 +1,14 @@
 import type { CocCurrentWar, CocWarMember } from "./coc/types";
 import { parseCocDate } from "./poller";
 
+export interface WarAttackResult {
+  /** Map position + name of the base that was hit (on the other side). */
+  targetPosition: number;
+  targetName: string;
+  stars: number;
+  destructionPercentage: number;
+}
+
 export interface WarRosterEntry {
   tag: string;
   name: string;
@@ -10,6 +18,8 @@ export interface WarRosterEntry {
   attacksAllowed: number;
   starsEarned: number;
   attacksRemaining: number;
+  /** This member's attacks, each resolved to the base they hit (ordered). */
+  attacks: WarAttackResult[];
 }
 
 export interface WarView {
@@ -49,19 +59,45 @@ export function memberStars(m: CocWarMember): number {
   return (m.attacks ?? []).reduce((sum, a) => sum + a.stars, 0);
 }
 
-function buildRoster(members: CocWarMember[], attacksAllowed: number): WarRosterEntry[] {
+type TagIndex = Map<string, { name: string; mapPosition: number }>;
+
+function indexByTag(members: CocWarMember[]): TagIndex {
+  const idx: TagIndex = new Map();
+  for (const m of members) idx.set(m.tag, { name: m.name, mapPosition: m.mapPosition });
+  return idx;
+}
+
+/** Build one side's roster, resolving each attack's defender via the other side's index. */
+function buildRoster(
+  members: CocWarMember[],
+  attacksAllowed: number,
+  targets: TagIndex,
+): WarRosterEntry[] {
   return members
     .map((m) => {
-      const attacksUsed = (m.attacks ?? []).length;
+      const raw = m.attacks ?? [];
+      const attacks: WarAttackResult[] = raw
+        .slice()
+        .sort((a, b) => a.order - b.order)
+        .map((a) => {
+          const t = targets.get(a.defenderTag);
+          return {
+            targetPosition: t?.mapPosition ?? 0,
+            targetName: t?.name ?? "?",
+            stars: a.stars,
+            destructionPercentage: a.destructionPercentage,
+          };
+        });
       return {
         tag: m.tag,
         name: m.name,
         townhallLevel: m.townhallLevel,
         mapPosition: m.mapPosition,
-        attacksUsed,
+        attacksUsed: raw.length,
         attacksAllowed,
         starsEarned: memberStars(m),
-        attacksRemaining: Math.max(0, attacksAllowed - attacksUsed),
+        attacksRemaining: Math.max(0, attacksAllowed - raw.length),
+        attacks,
       };
     })
     .sort((a, b) => a.mapPosition - b.mapPosition);
@@ -72,8 +108,14 @@ export function buildWarView(war: CocCurrentWar): WarView | null {
   if (war.state === "notInWar" || war.state === "private") return null;
 
   const perMember = war.attacksPerMember ?? 2;
-  const roster = buildRoster(war.clan?.members ?? [], perMember);
-  const opponentRoster = buildRoster(war.opponent?.members ?? [], perMember);
+  const clanMembers = war.clan?.members ?? [];
+  const oppMembers = war.opponent?.members ?? [];
+  const clanIndex = indexByTag(clanMembers);
+  const oppIndex = indexByTag(oppMembers);
+
+  // Our attacks hit opponent bases (resolve via oppIndex); theirs hit ours (resolve via clanIndex).
+  const roster = buildRoster(clanMembers, perMember, oppIndex);
+  const opponentRoster = buildRoster(oppMembers, perMember, clanIndex);
 
   return {
     state: war.state,

@@ -18,7 +18,7 @@ const war: CocCurrentWar = {
         townhallLevel: 15,
         mapPosition: 2,
         opponentAttacks: 0,
-        attacks: [{ attackerTag: "#A", defenderTag: "#X", stars: 3, destructionPercentage: 100, order: 1 }],
+        attacks: [{ attackerTag: "#A", defenderTag: "#O1", stars: 3, destructionPercentage: 100, order: 1 }],
       },
       { tag: "#B", name: "Bob", townhallLevel: 14, mapPosition: 1, opponentAttacks: 0, attacks: [] },
     ],
@@ -52,6 +52,13 @@ describe("buildWarView", () => {
     const v = buildWarView(war)!;
     expect(v.opponentRoster).toHaveLength(1);
     expect(v.opponentRoster[0].name).toBe("Opp1");
+  });
+
+  it("resolves each attack to the base it hit", () => {
+    const v = buildWarView(war)!;
+    const alice = v.roster.find((r) => r.name === "Alice")!;
+    expect(alice.attacks).toHaveLength(1);
+    expect(alice.attacks[0]).toMatchObject({ targetPosition: 1, targetName: "Opp1", stars: 3 });
   });
 
   it("returns null when not in a war", () => {
