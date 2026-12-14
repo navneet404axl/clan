@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "poll": "tsx --env-file=.env scripts/poll.ts",
     "poll:watch": "tsx --env-file=.env scripts/poll-watch.ts",
+    "poll:ci": "tsx scripts/poll.ts",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:studio": "prisma studio"
