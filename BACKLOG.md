@@ -19,6 +19,11 @@ Let anyone drop *their own* clan tag and get something useful back — turns the
 - Auto-drafted invite / recruitment blurb (good spot for an LLM later).
 - Clan vs clan head-to-head.
 
+## Clan comms (chat isn't in the CoC API)
+The official API exposes no chat/messaging, so in-game clan chat can't be read. Build a comms surface ourselves instead:
+- **On-site board / shoutbox / live chat** — announcements or a message wall backed by Neon (polling) or a websocket service (Pusher/Ably) for real-time. Real-time chat is a strong portfolio piece.
+- **Discord integration** — most clans already chat in Discord; embed a widget or pull messages via Discord's API. Less to build and maintain.
+
 ## Portfolio standouts
 - **War-outcome predictor** — train on the banked history → live win-% for the current war. Full data pipeline → ML → live feature.
 - **Insights engine** — snapshots → plain-English insights ("donations down 20% this week; 3 members idle 10+ days").
