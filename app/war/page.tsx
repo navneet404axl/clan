@@ -1,6 +1,6 @@
 import { createCocClient } from "@/lib/coc/client";
 import { normalizeTag } from "@/lib/env";
-import { buildWarView, formatTimeLeft, type WarRosterEntry, type WarView } from "@/lib/war";
+import { buildWarView, warCountdown, type WarRosterEntry, type WarView } from "@/lib/war";
 
 export const revalidate = 60;
 
@@ -56,7 +56,7 @@ export default async function WarPage() {
 }
 
 function WarRoom({ view }: { view: WarView }) {
-  const timeLeft = formatTimeLeft(view.endTime);
+  const countdown = warCountdown(view);
   const inWar = view.state === "inWar";
 
   return (
@@ -71,7 +71,11 @@ function WarRoom({ view }: { view: WarView }) {
           <div className="font-mono text-xs uppercase tracking-widest text-gold">
             {view.stateLabel}
           </div>
-          {timeLeft && <div className="mt-1 text-sm text-foreground">{timeLeft} left</div>}
+          {countdown && (
+            <div className="mt-1 text-sm text-foreground">
+              {countdown.value} {countdown.label}
+            </div>
+          )}
           <div className="mt-1 text-xs text-muted">
             {view.teamSize} v {view.teamSize}
           </div>

@@ -33,6 +33,7 @@ export interface WarView {
   opponentDestruction: number;
   teamSize: number;
   attacksPerMember: number;
+  startTime: string | null;
   endTime: string | null;
   roster: WarRosterEntry[];
   opponentRoster: WarRosterEntry[];
@@ -128,6 +129,7 @@ export function buildWarView(war: CocCurrentWar): WarView | null {
     opponentDestruction: war.opponent?.destructionPercentage ?? 0,
     teamSize: war.teamSize ?? roster.length,
     attacksPerMember: perMember,
+    startTime: war.startTime ?? null,
     endTime: war.endTime ?? null,
     roster,
     opponentRoster,
@@ -145,4 +147,25 @@ export function formatTimeLeft(endTime: string | null, now: Date = new Date()): 
   const h = Math.floor(ms / 3_600_000);
   const m = Math.floor((ms % 3_600_000) / 60_000);
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+export interface WarCountdown {
+  value: string;
+  label: string;
+}
+
+/** What the war is counting down to, by state: prep → battle-day start, inWar → war end. */
+export function warCountdown(
+  war: { state: CocCurrentWar["state"]; startTime: string | null; endTime: string | null },
+  now: Date = new Date(),
+): WarCountdown | null {
+  if (war.state === "preparation") {
+    const value = formatTimeLeft(war.startTime, now);
+    return value ? { value, label: "until battle day" } : null;
+  }
+  if (war.state === "inWar") {
+    const value = formatTimeLeft(war.endTime, now);
+    return value ? { value, label: "left" } : null;
+  }
+  return null;
 }

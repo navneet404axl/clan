@@ -7,6 +7,7 @@ import {
   type CurrentWarAccountability,
   type WarRecordSummary,
 } from "@/lib/war-accountability";
+import { warCountdown } from "@/lib/war";
 
 export const revalidate = 300; // war history moves slowly
 
@@ -99,6 +100,7 @@ function NoCurrent() {
 }
 
 function CurrentWar({ acc }: { acc: CurrentWarAccountability }) {
+  const countdown = warCountdown(acc);
   return (
     <section className="mt-8">
       <div className="flex items-center justify-between rounded-2xl border border-border bg-surface/60 px-6 py-5">
@@ -119,7 +121,11 @@ function CurrentWar({ acc }: { acc: CurrentWarAccountability }) {
               </div>
             </>
           ) : (
-            <div className="text-sm text-muted">Lineup locked — battle day pending</div>
+            <div className="text-sm text-muted">
+              {countdown
+                ? `Lineup locked — battle day in ${countdown.value}`
+                : "Lineup locked — battle day pending"}
+            </div>
           )}
           {acc.result && (
             <div
