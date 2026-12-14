@@ -40,6 +40,8 @@ export interface CurrentWarAccountability {
   attacksAvailable: number;
   /** Share of the roster that used ALL their attacks (0 on prep day). */
   participationPct: number;
+  startTime: string | null;
+  endTime: string | null;
   clanStars: number;
   opponentStars: number;
   result: "win" | "lose" | "tie" | null;
@@ -110,6 +112,8 @@ export function buildCurrentWarAccountability(
     attacksUsed,
     attacksAvailable: teamSize * perMember,
     participationPct: teamSize ? Math.round((fullyUsed / teamSize) * 100) : 0,
+    startTime: war.startTime ?? null,
+    endTime: war.endTime ?? null,
     clanStars,
     opponentStars,
     result,

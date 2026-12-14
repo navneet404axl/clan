@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildWarView, formatTimeLeft, warStateLabel } from "./war";
+import { buildWarView, formatTimeLeft, warCountdown, warStateLabel } from "./war";
 import type { CocCurrentWar } from "./coc/types";
 
 const war: CocCurrentWar = {
@@ -83,5 +83,31 @@ describe("formatTimeLeft", () => {
   it("returns null once the end time has passed", () => {
     const now = new Date("2026-01-15T13:00:00Z");
     expect(formatTimeLeft("20260115T120000.000Z", now)).toBeNull();
+  });
+});
+
+describe("warCountdown", () => {
+  const now = new Date("2026-01-14T12:00:00Z");
+
+  it("prep day counts down to battle-day start", () => {
+    const c = warCountdown(
+      { state: "preparation", startTime: "20260115T073000.000Z", endTime: "20260116T073000.000Z" },
+      now,
+    );
+    expect(c).toEqual({ value: "19h 30m", label: "until battle day" });
+  });
+
+  it("battle day counts down to the war end", () => {
+    const c = warCountdown(
+      { state: "inWar", startTime: "20260113T120000.000Z", endTime: "20260115T073000.000Z" },
+      now,
+    );
+    expect(c).toEqual({ value: "19h 30m", label: "left" });
+  });
+
+  it("has no countdown once the war has ended", () => {
+    expect(
+      warCountdown({ state: "warEnded", startTime: null, endTime: "20260115T073000.000Z" }, now),
+    ).toBeNull();
   });
 });
