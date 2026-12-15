@@ -9,6 +9,7 @@ const links = [
   { href: "/accountability", label: "Accountability" },
   { href: "/trends", label: "Trends" },
   { href: "/members", label: "Members" },
+  { href: "/scout", label: "Scout" },
 ];
 
 export function SiteNav() {
