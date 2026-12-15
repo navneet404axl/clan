@@ -13,7 +13,7 @@ export interface ClanConfig {
 }
 
 export const clanConfig: ClanConfig = {
-  name: "Your Clan",
+  name: "Anti Positron",
   tagline: "War-hardened. Always recruiting.",
   requirements: {
     minTownHall: 13,
