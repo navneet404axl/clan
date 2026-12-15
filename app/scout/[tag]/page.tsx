@@ -2,6 +2,8 @@ import Link from "next/link";
 import { normalizeTag } from "@/lib/env";
 import { scoreClan, type ScoutMetric, type ScoutReport } from "@/lib/scout";
 import { fetchScoutInput } from "@/lib/scout-fetch";
+import { buildVerdict } from "@/lib/scout-verdict";
+import { VerdictToggle } from "@/components/VerdictToggle";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +41,7 @@ function BackLink() {
 }
 
 function ReportCard({ report }: { report: ScoutReport }) {
+  const verdict = buildVerdict(report);
   return (
     <>
       <div className="mt-6 flex items-center justify-between rounded-2xl border border-border bg-surface/60 px-6 py-6">
@@ -53,6 +56,8 @@ function ReportCard({ report }: { report: ScoutReport }) {
           <div className="text-xs text-muted">{report.overallScore}/100</div>
         </div>
       </div>
+
+      <VerdictToggle hype={verdict.hype} roast={verdict.roast} />
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         {report.metrics.map((m) => (
