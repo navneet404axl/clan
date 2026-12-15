@@ -77,3 +77,23 @@ export interface CocPlayer {
   role?: string;
   clan?: { tag: string; name: string };
 }
+
+export interface CocWarLogClan {
+  tag?: string;
+  name?: string;
+  clanLevel?: number;
+  stars?: number;
+  destructionPercentage?: number;
+  attacks?: number;
+  expEarned?: number;
+}
+
+/** One entry in a clan's war log. `result` is null for CWL / undecided wars. */
+export interface CocWarLogEntry {
+  result: "win" | "lose" | "tie" | null;
+  endTime?: string;
+  teamSize?: number;
+  attacksPerMember?: number;
+  clan: CocWarLogClan;
+  opponent: CocWarLogClan;
+}

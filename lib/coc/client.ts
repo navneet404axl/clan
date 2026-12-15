@@ -1,5 +1,11 @@
 import { normalizeTag } from "../env";
-import type { CocClan, CocMember, CocCurrentWar, CocPlayer } from "./types";
+import type {
+  CocClan,
+  CocMember,
+  CocCurrentWar,
+  CocPlayer,
+  CocWarLogEntry,
+} from "./types";
 
 /** Error carrying the HTTP status and the API's `reason` string. */
 export class CocApiError extends Error {
@@ -66,6 +72,16 @@ export function createCocClient(opts: CocClientOptions = {}) {
         if (e instanceof CocApiError && e.status === 403) {
           return { state: "private" };
         }
+        throw e;
+      }
+    },
+
+    /** Recent war results, or null when the war log is private (403). */
+    getWarLog: async (tag: string): Promise<CocWarLogEntry[] | null> => {
+      try {
+        return (await get<{ items: CocWarLogEntry[] }>(`/clans/${encodeTag(tag)}/warlog`)).items;
+      } catch (e) {
+        if (e instanceof CocApiError && e.status === 403) return null;
         throw e;
       }
     },
